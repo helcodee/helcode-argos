@@ -10,6 +10,14 @@ Three small, opinionated [Argos](https://extensions.gnome.org/extension/1176/arg
 
 Each panel keeps a short static title in the top bar. Details, resets and numbers live in the dropdown. `NET` refreshes every minute; `OPS` and `OC GO` every five minutes. Expensive checks are cached.
 
+## Screenshots
+
+| NET | OPS | OC GO |
+|:--:|:--:|:--:|
+| <img src="docs/net.png" width="240" alt="NET panel: Tailscale, home server and site certificate"> | <img src="docs/ops.png" width="240" alt="OPS panel: failed units, disk, RAM and Fedora updates"> | <img src="docs/oc-go.png" width="240" alt="OpenCode Go panel: limits and local usage"> |
+
+Demo configuration: `100.64.0.0` and `example.com` are placeholders, not real addresses.
+
 ## Requirements
 
 - Linux with GNOME Shell 45-50 and Argos.
