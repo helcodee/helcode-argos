@@ -1,22 +1,26 @@
 # helcode-argos
 
-Три минималистичные панели для [Argos](https://extensions.gnome.org/extension/1176/argos/) в GNOME:
+[Русская версия](README.ru.md)
 
-- `NET` - Tailscale, домашний сервер, SSH и срок сертификата сайта;
-- `OPS` - failed units, диск, load, RAM и обновления Fedora;
-- `OC GO` - лимиты OpenCode Go: 5 часов, неделя, месяц, плюс расход за сегодня.
+Three small, opinionated [Argos](https://extensions.gnome.org/extension/1176/argos/) panels for GNOME:
 
-Панели показывают короткий заголовок, детали - в выпадающем меню. Обновление: `NET` раз в минуту, `OPS` и `OC GO` раз в 5 минут. Тяжёлые проверки кэшируются.
+- **NET** - Tailscale state, home server reachability, SSH port and site certificate;
+- **OPS** - failed systemd units, disk, load, RAM and Fedora updates;
+- **OC GO** - OpenCode Go limits (5-hour, weekly, monthly) and today's local usage.
 
-## Требования
+Each panel keeps a short static title in the top bar. Details, resets and numbers live in the dropdown. `NET` refreshes every minute; `OPS` and `OC GO` every five minutes. Expensive checks are cached.
 
-- GNOME и расширение [Argos](https://extensions.gnome.org/extension/1176/argos/).
-- Python 3, только стандартная библиотека.
-- `tailscale` для `NET`.
-- `dnf` и `systemd` для `OPS`.
-- OpenCode и локальный `auth.json` для `OC GO`.
+## Requirements
 
-## Установка
+- Linux with GNOME Shell 45-50 and Argos.
+- Python 3.8+ (standard library only).
+- `tailscale` for `NET`.
+- `dnf` and `systemd` for `OPS`.
+- OpenCode with a local `auth.json` for `OC GO`.
+
+## Install
+
+### All panels
 
 ```bash
 git clone https://github.com/helcodee/helcode-argos.git
@@ -24,70 +28,117 @@ cd helcode-argos
 ./install.sh
 ```
 
-Скрипт создаёт симлинки в `~/.config/argos` и сохраняет старые файлы как `.bak.*`.
+### One panel at a time
 
-Перезагрузите Argos:
+```bash
+./install.sh net
+./install.sh ops
+./install.sh oc
+```
+
+`oc` and `opencode` are aliases for the same panel. Install only what you need; the other panels are not touched.
+
+### Copy instead of symlink
+
+Some Argos versions do not pick up symlinks reliably:
+
+```bash
+./install.sh --copy net
+```
+
+### Uninstall
+
+```bash
+./install.sh --uninstall net
+./install.sh --uninstall all
+```
+
+After installing, reload Argos:
 
 ```bash
 gnome-extensions disable argos@pew.worldwidemann.com
 gnome-extensions enable argos@pew.worldwidemann.com
 ```
 
-Если Argos не видит симлинки, скопируйте файлы вручную:
+## Configuration
 
-```bash
-cp argos/*.sh ~/.config/argos/
-chmod +x ~/.config/argos/*.sh
-```
+### NET
 
-## Настройка `NET`
-
-Argos запускается из GNOME и не читает `export` из `.bashrc`. Создайте файл:
+Argos is started by GNOME Shell, so it does not inherit `export` lines from `.bashrc`. Use the config file:
 
 ```bash
 mkdir -p ~/.config/helcode
 cp argos.env.example ~/.config/helcode/argos.env
 ```
 
-и укажите свои значения:
-
 ```text
 HELCODE_DEB_HOST=100.64.0.1
+HELCODE_DEB_PORT=22
 HELCODE_SITE=example.com
 ```
 
-`HELCODE_DEB_HOST` - Tailscale-адрес домашнего сервера, `HELCODE_SITE` - домен для проверки HTTPS и сертификата. Переменные окружения имеют приоритет над файлом.
+- `HELCODE_DEB_HOST` - Tailscale address of the home server.
+- `HELCODE_DEB_PORT` - SSH port to check (default `22`).
+- `HELCODE_SITE` - domain for HTTPS and certificate expiry checks.
 
-`NET` использует `tailscale status --json`; если Tailscale не запущен, панель покажет `down`.
+Environment variables override the file. If `HELCODE_SITE` is not set, the panel checks `example.com` and will likely show a warning.
 
-## `OPS`
+### OPS
 
-Обновления считаются через `dnf -C -q check-update` по локальному кэшу. Если панель показывает `н/д`, один раз выполните:
+Updates are counted with `dnf -C -q check-update` from the local metadata cache. If the panel shows `n/a`, run once:
 
 ```bash
 sudo dnf makecache
 ```
 
-`OPS` рассчитан на Fedora: `systemctl`, `df`, `free` и `dnf`.
+`OPS` is Fedora-specific: it relies on `systemctl`, `df`, `free` and `dnf`.
 
-## `OC GO`
+### OC GO
 
-Панель читает ключ OpenCode Go из локального `~/.local/share/opencode/auth.json` или базы OpenCode. Ключ не печатается и в репозиторий не попадает.
+The panel reads the OpenCode Go key from the local OpenCode store (`~/.local/share/opencode/auth.json` or its database). The key is never printed and never stored in this repository.
 
-Если панель показывает `Ключ не найден`, выполните `opencode auth login` и перезапустите Argos. Верхняя строка всегда `OC GO`; чтобы показывать недельный процент, поставьте `SHOW_PERCENT = True` в начале скрипта.
+If the panel shows `Key not found`, run `opencode auth login` and reload Argos. The top bar stays `OC GO`; set `SHOW_PERCENT = True` at the top of the script to show the weekly percentage in the title.
 
-## Почему `---` сразу после заголовка
+## Compatibility
 
-Argos считает все строки до первого `---` строками панели. Если их несколько, он переключает их каждые три секунды. Поэтому в скриптах разделитель стоит сразу после короткого заголовка, а всё остальное уходит в меню.
+| Component | Supported |
+|---|---|
+| GNOME Shell | 45-50 (Argos metadata); tested on 50.6 |
+| Argos | current extension from extensions.gnome.org |
+| Python | 3.8+; tested on 3.14 |
+| `NET` | Linux + Tailscale; SSH port configurable |
+| `OPS` | Fedora with `dnf` and `systemd` |
+| `OC GO` | OpenCode v2 with OpenCode Go auth |
 
-## Если что-то не так
+Known limitations:
 
-- Панель не появилась - перезагрузите Argos или проверьте, что файл в `~/.config/argos` исполняемый.
-- `NET` показывает `down` - проверьте `tailscale status`.
-- `OPS` показывает `н/д` - выполните `sudo dnf makecache`.
-- `OC GO` показывает `Ключ не найден` - выполните `opencode auth login`.
-- Панель дёргается - проверьте, что `---` стоит сразу после заголовка.
+- `OPS` is Fedora-only by design. On Debian/Arch, replace the update command.
+- `OC GO` uses OpenCode's Go usage endpoint. It is not a stable public API and may change.
+- Argos must see the files in `~/.config/argos`; use `--copy` if symlinks do not show up.
+- `NET` assumes the server answers on the configured SSH port. A blocked port does not mean the host is down.
 
-## Лицензия
+## How it works
 
-MIT, см. `LICENSE`.
+Argos treats every line before the first `---` as a top-bar title. If there are several such lines, it cycles them every three seconds. These scripts print one short title, then `---`, then the dropdown. Keep that order when editing.
+
+Scripts are ordinary executables. They run as your user, print text to stdout and exit. No daemon, no root, no background service.
+
+## Troubleshooting
+
+- **Panel does not appear.** Check that the file is executable and lives in `~/.config/argos`; reload Argos. Try `--copy`.
+- **Panel title cycles.** A line before `---` is missing the separator. Keep `---` immediately after the title.
+- **`NET` shows `down`.** Run `tailscale status`; check `HELCODE_DEB_HOST` and `HELCODE_DEB_PORT`.
+- **`OPS` shows `n/a`.** Run `sudo dnf makecache`; make sure `dnf` is installed.
+- **`OC GO` shows `Key not found`.** Run `opencode auth login`; check that `~/.local/share/opencode/auth.json` exists.
+- **Certificate warning.** Check `HELCODE_SITE`; the panel reports certificate days and HTTPS status.
+
+## Security
+
+- No tokens, private keys or personal addresses are stored in this repository.
+- `OC GO` reads the local OpenCode credential and sends it only to `opencode.ai`.
+- `argos.env` contains a host, port and domain, not credentials.
+- Scripts run as your user and do not require root.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

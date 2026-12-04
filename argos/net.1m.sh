@@ -33,7 +33,10 @@ def setting(name, default):
 
 
 DEB_HOST = setting("HELCODE_DEB_HOST", "100.64.0.1")
-DEB_PORT = 22
+try:
+    DEB_PORT = int(setting("HELCODE_DEB_PORT", "22"))
+except ValueError:
+    DEB_PORT = 22
 SITE = setting("HELCODE_SITE", "example.com")
 SITE_TTL = 6 * 3600
 SITE_ERROR_TTL = 10 * 60
