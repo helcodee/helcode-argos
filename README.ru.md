@@ -131,6 +131,10 @@ Argos считает все строки до первого `---` заголо�
 - `argos.env` содержит хост, порт и домен, не секреты.
 - Скрипты работают от вашего пользователя, root не нужен.
 
+## Автор
+
+Дамир / Helcode. Telegram: [@helcode](https://t.me/helcode) · Сайт: [helcode.ru](https://helcode.ru)
+
 ## Лицензия
 
 MIT, см. `LICENSE`.

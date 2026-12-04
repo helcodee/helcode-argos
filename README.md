@@ -139,6 +139,10 @@ Scripts are ordinary executables. They run as your user, print text to stdout an
 - `argos.env` contains a host, port and domain, not credentials.
 - Scripts run as your user and do not require root.
 
+## Author
+
+Made by Damir / Helcode. Telegram: [@helcode](https://t.me/helcode) · Site: [helcode.ru](https://helcode.ru)
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
